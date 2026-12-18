@@ -1,0 +1,46 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: Online Bookstore Alerts
+    folder: Online Bookstore
+    interval: 30s
+    rules:
+      - uid: bookstore-high-5xx-error-rate
+        title: High HTTP 5xx Error Rate (>5% for 2m)
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              expr: (sum(rate(http_requests_total{status_code=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              expr: sum(rate(http_requests_total[5m]))
+              refId: B
+          - refId: C
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: math
+              expression: "$A > 5 && $B > 0.01"
+              refId: C
+        noDataState: OK
+        execErrState: Alerting
+        for: 2m
+        annotations:
+          summary: Online Bookstore HTTP 5xx error rate exceeded 5% for 2 consecutive minutes
+          description: Error percentage is above 5% with active traffic (>0.01 req/s), preventing false alerts during zero-traffic periods.
+        labels:
+          severity: critical
+          service: bookstore-backend

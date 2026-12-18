@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bookstore-config
+  namespace: bookstore
+  labels:
+    app.kubernetes.io/part-of: online-bookstore
+data:
+  DB_HOST: "postgres-service"
+  DB_PORT: "5432"
+  DB_NAME: "bookstore"
+  POSTGRES_DB: "bookstore"
+  PORT: "3000"
+  NODE_ENV: "production"
+  CORS_ORIGIN: "*"
